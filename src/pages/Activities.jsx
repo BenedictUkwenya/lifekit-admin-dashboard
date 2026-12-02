@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import api from '../lib/axios';
 import { format } from 'date-fns';
@@ -313,3 +314,4 @@ const Activities = () => {
 };
 
 export default Activities;
+

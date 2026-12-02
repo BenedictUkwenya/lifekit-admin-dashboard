@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import { useDropzone } from 'react-dropzone';
 import { Image as ImageIcon, Trash2, Send } from 'lucide-react';
@@ -229,3 +230,4 @@ const Feeds = () => {
 };
 
 export default Feeds;
+

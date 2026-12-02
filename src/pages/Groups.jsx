@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import { Users, Trash2, Search, MessageSquare, Shield, RefreshCw } from 'lucide-react';
 import api from '../lib/axios';
@@ -133,7 +134,7 @@ const Groups = () => {
                       <td className="px-4 py-4 hidden sm:table-cell">
                         <div className="flex items-center gap-1.5 text-sm text-gray-600">
                           <Users size={14} className="text-gray-400" />
-                          <span>{group.member_count ?? group.group_members?.length ?? '—'}</span>
+                          <span>{group.members_count ?? group.member_count ?? '—'}</span>
                         </div>
                       </td>
 
@@ -211,3 +212,4 @@ const Groups = () => {
 };
 
 export default Groups;
+

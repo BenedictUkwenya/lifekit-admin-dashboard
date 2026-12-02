@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import api from '../lib/axios';
 import { CheckCircle, X, ClipboardList } from 'lucide-react';
@@ -214,3 +215,4 @@ const Requests = () => {
 };
 
 export default Requests;
+

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import { useDropzone } from 'react-dropzone';
 import { User, Mail, Share2, FileText, UserPlus, Layers, Trash2, Plus, ArrowLeft, FolderOpen, ChevronRight, UploadCloud } from 'lucide-react';
@@ -476,3 +477,4 @@ const Settings = () => {
 };
 
 export default Settings;
+

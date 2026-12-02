@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import { DollarSign, ShoppingBag, Users, Activity, X, Search, Filter } from 'lucide-react';
 import api from '../lib/axios';
 import { format } from 'date-fns';
 
-const StatCard = ({ icon: Icon, label, value, colorClass }) => {
+const StatCard = ({ icon: Icon, label, value, colorClass, liveDataLabel }) => {
   const IconComponent = Icon;
   return (
     <div className={`p-4 sm:p-6 rounded-2xl ${colorClass}`}>
@@ -16,34 +17,34 @@ const StatCard = ({ icon: Icon, label, value, colorClass }) => {
       </div>
       <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">{value}</h3>
       <p className="text-xs text-gray-600 bg-white/40 inline-block px-2 py-1 rounded-md">
-        Live Data
+        {liveDataLabel}
       </p>
     </div>
   );
 };
 
 const Dashboard = () => {
+  const { t, i18n } = useTranslation();
   const [stats, setStats] = useState(null);
   const [services, setServices] = useState([]);
   const [selectedService, setSelectedService] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   
-  // NEW: State for rejection reason
   const [rejectReason, setRejectReason] = useState("");
 
-  // Time-based Greeting
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Good Morning!';
-    if (hour < 18) return 'Good Afternoon!';
-    return 'Good Evening!';
+    if (hour < 12) return t('dashboard.title');
+    if (hour < 18) return t('dashboard.title');
+    return t('dashboard.title');
   };
 
   const currentDate = format(new Date(), 'EEEE, MMMM d');
 
+  // Re-fetch data whenever the language changes so translated DB content updates
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [i18n.language]);
 
   const fetchData = async () => {
     try {
@@ -98,36 +99,36 @@ const Dashboard = () => {
       </div>
 
       {/* Banner - Responsive */}
-      <div className="relative w-full h-32 sm:h-40 lg:h-48 bg-[#F3E8E8] rounded-2xl sm:rounded-3xl overflow-hidden mb-6 sm:mb-10 flex items-center px-4 sm:px-8 lg:px-10">
+        <div className="relative w-full h-32 sm:h-40 lg:h-48 bg-[#F3E8E8] rounded-2xl sm:rounded-3xl overflow-hidden mb-6 sm:mb-10 flex items-center px-4 sm:px-8 lg:px-10">
         <div className="absolute -left-20 top-0 bottom-0 w-60 bg-[#89273B] skew-x-12"></div>
 
         <div className="absolute left-8 sm:left-20 top-4 bottom-4 w-1 bg-[#d6adad]"></div>
         <div className="relative z-10 sm:ml-20 w-full sm:w-auto">
-          <h3 className="text-lg sm:text-2xl font-bold text-gray-900 mb-1 sm:mb-2">Connect With A Larger Team</h3>
-          <p className="text-xs sm:text-sm text-gray-600 mb-2 sm:mb-4 line-clamp-2">Add or remove admin profile from dashboard.</p>
-          <button className="text-[#89273B] font-semibold flex items-center gap-2 hover:underline text-xs sm:text-sm">Learn more <span>→</span></button>
+          <h3 className="text-lg sm:text-2xl font-bold text-gray-900 mb-1 sm:mb-2">{t('dashboard.connectTeamTitle')}</h3>
+          <p className="text-xs sm:text-sm text-gray-600 mb-2 sm:mb-4 line-clamp-2">{t('dashboard.connectTeamSubtitle')}</p>
+          <button className="text-[#89273B] font-semibold flex items-center gap-2 hover:underline text-xs sm:text-sm">{t('dashboard.learnMore')} <span>→</span></button>
         </div>
       </div>
 
       {/* Stats Cards - Responsive Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-6 sm:mb-10">
-        <StatCard icon={DollarSign} label="Total Revenue" value={`$${stats?.total_revenue?.toLocaleString() || '0'}`} colorClass="bg-[#F9E3E3]" />
-        <StatCard icon={ShoppingBag} label="Total Bookings" value={stats?.total_bookings || '0'} colorClass="bg-[#E3E6F9]" />
-        <StatCard icon={Activity} label="Pending Reviews" value={stats?.pending_reviews || '0'} colorClass="bg-[#F9F3E3]" />
-        <StatCard icon={Users} label="Total Users" value={stats?.total_users || '0'} colorClass="bg-[#E3F9E9]" />
+        <StatCard icon={DollarSign} label={t('dashboard.totalRevenue')} value={`$${stats?.total_revenue?.toLocaleString() || '0'}`} colorClass="bg-[#F9E3E3]" liveDataLabel={t('dashboard.liveData')} />
+        <StatCard icon={ShoppingBag} label={t('dashboard.totalBookings')} value={stats?.total_bookings || '0'} colorClass="bg-[#E3E6F9]" liveDataLabel={t('dashboard.liveData')} />
+        <StatCard icon={Activity} label={t('dashboard.pendingReviews')} value={stats?.pending_reviews || '0'} colorClass="bg-[#F9F3E3]" liveDataLabel={t('dashboard.liveData')} />
+        <StatCard icon={Users} label={t('dashboard.totalUsers')} value={stats?.total_users || '0'} colorClass="bg-[#E3F9E9]" liveDataLabel={t('dashboard.liveData')} />
       </div>
 
       {/* Table - Responsive */}
       <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 shadow-sm border border-gray-100">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8">
-          <h3 className="text-lg sm:text-xl font-bold text-gray-800">Recent Services Request</h3>
+          <h3 className="text-lg sm:text-xl font-bold text-gray-800">{t('dashboard.recentServicesRequest')}</h3>
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto">
             <div className="relative flex-1 sm:flex-none">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-              <input type="text" placeholder="Search..." className="pl-10 pr-4 py-2 bg-gray-50 rounded-lg text-xs sm:text-sm w-full sm:w-64 border border-gray-100 focus:outline-none focus:border-[#89273B]" />
+              <input type="text" placeholder={t('common.search')} className="pl-10 pr-4 py-2 bg-gray-50 rounded-lg text-xs sm:text-sm w-full sm:w-64 border border-gray-100 focus:outline-none focus:border-[#89273B]" />
             </div>
             <button className="flex items-center justify-center gap-2 px-4 py-2 bg-gray-50 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 whitespace-nowrap">
-              <Filter size={16} /> <span className="hidden sm:inline">Sort by</span>
+              <Filter size={16} /> <span className="hidden sm:inline">{t('common.filter')}</span>
             </button>
           </div>
         </div>
@@ -136,13 +137,13 @@ const Dashboard = () => {
           <table className="w-full table-fixed text-xs sm:text-sm">
               <thead>
                 <tr className="text-left text-gray-500 text-xs sm:text-sm border-b border-gray-100">
-                  <th className="pb-3 sm:pb-4 font-medium pl-2 sm:pl-4">Service ID</th>
-                  <th className="pb-3 sm:pb-4 font-medium hidden sm:table-cell">Date</th>
-                  <th className="pb-3 sm:pb-4 font-medium">Provider</th>
-                  <th className="pb-3 sm:pb-4 font-medium hidden lg:table-cell">Category</th>
-                  <th className="pb-3 sm:pb-4 font-medium hidden md:table-cell">Service</th>
-                  <th className="pb-3 sm:pb-4 font-medium">Status</th>
-                  <th className="pb-3 sm:pb-4 font-medium hidden sm:table-cell">Ref</th>
+                  <th className="pb-3 sm:pb-4 font-medium pl-2 sm:pl-4">{t('dashboard.colServiceId')}</th>
+                  <th className="pb-3 sm:pb-4 font-medium hidden sm:table-cell">{t('common.date')}</th>
+                  <th className="pb-3 sm:pb-4 font-medium">{t('dashboard.colProvider')}</th>
+                  <th className="pb-3 sm:pb-4 font-medium hidden lg:table-cell">{t('dashboard.colCategory')}</th>
+                  <th className="pb-3 sm:pb-4 font-medium hidden md:table-cell">{t('dashboard.colService')}</th>
+                  <th className="pb-3 sm:pb-4 font-medium">{t('common.status')}</th>
+                  <th className="pb-3 sm:pb-4 font-medium hidden sm:table-cell">{t('dashboard.colRef')}</th>
                 </tr>
               </thead>
               <tbody className="text-xs sm:text-sm">
@@ -179,7 +180,7 @@ const Dashboard = () => {
         {selectedService && (
           <div className="h-full flex flex-col p-4 sm:p-6 lg:p-8">
             <div className="flex items-center justify-between mb-6 sm:mb-8">
-              <h3 className="text-lg sm:text-xl font-bold">Review Service</h3>
+              <h3 className="text-lg sm:text-xl font-bold">{t('dashboard.reviewService')}</h3>
               <button onClick={() => setSelectedService(null)} className="p-2 hover:bg-gray-100 rounded-full"><X size={20}/></button>
             </div>
 
@@ -193,25 +194,25 @@ const Dashboard = () => {
               
               <div className="space-y-4">
                 <div>
-                  <label className="text-xs text-gray-400 font-medium uppercase">Service Title</label>
+                  <label className="text-xs text-gray-400 font-medium uppercase">{t('dashboard.reviewServiceTitle')}</label>
                   <p className="text-lg font-semibold">{selectedService.title}</p>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 font-medium uppercase">Price</label>
+                  <label className="text-xs text-gray-400 font-medium uppercase">{t('dashboard.reviewPrice')}</label>
                   <p className="text-lg font-semibold text-[#89273B]">${selectedService.price} / hr</p>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 font-medium uppercase">Provider</label>
+                  <label className="text-xs text-gray-400 font-medium uppercase">{t('dashboard.colProvider')}</label>
                   <p className="font-medium">{selectedService.profiles?.full_name}</p>
                 </div>
                 
                 {/* REJECTION REASON INPUT */}
                 <div className="mt-6 pt-6 border-t border-gray-100">
-                  <label className="text-xs text-gray-400 font-medium uppercase">Review Notes</label>
+                  <label className="text-xs text-gray-400 font-medium uppercase">{t('dashboard.reviewNotes')}</label>
                   <textarea
                     className="w-full mt-2 p-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#89273B]"
                     rows="3"
-                    placeholder="If rejecting, please specify the reason here..."
+                    placeholder={t('dashboard.reviewNotesPlaceholder')}
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
                   ></textarea>
@@ -224,13 +225,13 @@ const Dashboard = () => {
                 onClick={() => handleReviewAction('rejected')}
                 className="flex-1 py-3 border border-red-200 text-red-600 rounded-xl font-medium hover:bg-red-50 transition-colors"
               >
-                Reject
+                {t('dashboard.reviewReject')}
               </button>
               <button 
                 onClick={() => handleReviewAction('active')}
                 className="flex-1 py-3 bg-[#89273B] text-white rounded-xl font-medium hover:bg-[#722030] transition-colors shadow-lg shadow-red-900/20"
               >
-                Approve & Active
+                {t('dashboard.reviewApprove')}
               </button>
             </div>
           </div>

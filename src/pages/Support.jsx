@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import api from '../lib/axios';
 import { LifeBuoy, X, Send, UserRound } from 'lucide-react';
@@ -280,3 +281,4 @@ const Support = () => {
 };
 
 export default Support;
+

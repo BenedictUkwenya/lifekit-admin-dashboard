@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import { useDropzone } from 'react-dropzone';
 import { Calendar, Clock, MapPin, DollarSign, Image as ImageIcon, ChevronDown, Trash2, ArrowLeft } from 'lucide-react';

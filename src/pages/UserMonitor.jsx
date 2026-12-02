@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import api from '../lib/axios';
 import { Users, Ban, PauseCircle, AlertTriangle, X } from 'lucide-react';
@@ -227,3 +228,4 @@ const UserMonitor = () => {
 };
 
 export default UserMonitor;
+

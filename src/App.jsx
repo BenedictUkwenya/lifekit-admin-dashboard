@@ -15,6 +15,11 @@ import Requests from './pages/Requests';
 import UserMonitor from './pages/UserMonitor';
 import Support from './pages/Support';
 import Disputes from './pages/Disputes';
+import Verifications from './pages/Verifications';
+import Listings from './pages/Listings';
+import Moderation from './pages/Moderation';
+import Payouts from './pages/Payouts';
+import { PaymentAlerts, Certificates, Agreements } from './pages/Compliance';
 
 // Protection Wrapper
 const PrivateRoute = ({ children }) => {
@@ -49,6 +54,14 @@ function App() {
         <Route path="/users" element={<PrivateRoute><UserMonitor /></PrivateRoute>} />
         <Route path="/support" element={<PrivateRoute><Support /></PrivateRoute>} />
         <Route path="/disputes" element={<PrivateRoute><Disputes /></PrivateRoute>} />
+
+        <Route path="/verifications" element={<PrivateRoute><Verifications /></PrivateRoute>} />
+        <Route path="/listings" element={<PrivateRoute><Listings /></PrivateRoute>} />
+        <Route path="/moderation" element={<PrivateRoute><Moderation /></PrivateRoute>} />
+        <Route path="/payouts" element={<PrivateRoute><Payouts /></PrivateRoute>} />
+        <Route path="/payment-alerts" element={<PrivateRoute><PaymentAlerts /></PrivateRoute>} />
+        <Route path="/certificates" element={<PrivateRoute><Certificates /></PrivateRoute>} />
+        <Route path="/agreements" element={<PrivateRoute><Agreements /></PrivateRoute>} />
         
         {/* Fallback for unknown routes */}
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import api from '../lib/axios';
 import { format, isFuture, isPast } from 'date-fns';
@@ -29,7 +30,7 @@ const Transactions = () => {
     } else if (statusFilter === 'Upcoming') {
       // Logic: Status is 'confirmed' OR 'pending' AND date is in future
       result = result.filter(b => 
-        (b.status === 'confirmed' || b.status === 'pending') && 
+        (b.status === 'booked' || b.status === 'requested') && 
         isFuture(new Date(b.scheduled_time || b.created_at))
       );
     }
@@ -176,15 +177,21 @@ const BookingCard = ({ booking, onNudge, isNudging }) => {
   if (booking.status === 'completed') {
     statusBadge = { label: 'Completed', bg: 'bg-green-50', text: 'text-green-600' };
   } 
-  else if (booking.status === 'cancelled') {
-    statusBadge = { label: 'Cancelled', bg: 'bg-red-50', text: 'text-red-600' };
-  } 
+  else if (['cancelled', 'late_cancelled'].includes(booking.status)) {
+    statusBadge = { label: booking.status === 'late_cancelled' ? 'Late cancelled' : 'Cancelled', bg: 'bg-red-50', text: 'text-red-600' };
+  }
+  else if (booking.status === 'refunded') {
+    statusBadge = { label: 'Refunded', bg: 'bg-gray-100', text: 'text-gray-600' };
+  }
+  else if (booking.status === 'awaiting_confirmation') {
+    statusBadge = { label: 'Awaiting confirmation', bg: 'bg-amber-50', text: 'text-amber-600' };
+  }
   // LOGIC FIX HERE:
   else if (isDatePast) {
-    if (booking.status === 'confirmed') {
+    if (booking.status === 'booked') {
       statusBadge = { label: 'Overdue', bg: 'bg-red-50', text: 'text-red-600' };
-    } else if (booking.status === 'pending') {
-      // Pending + Past = Expired (Provider didn't accept in time)
+    } else if (booking.status === 'requested') {
+      // Requested + past = the provider never answered.
       statusBadge = { label: 'Expired', bg: 'bg-gray-100', text: 'text-gray-500' };
     }
   }
@@ -208,7 +215,7 @@ const BookingCard = ({ booking, onNudge, isNudging }) => {
           </div>
           <div className="min-w-0">
             <h3 className="font-bold text-gray-900 text-sm lg:text-base truncate">{provider?.full_name || 'Unknown'}</h3>
-            <p className="text-xs text-gray-500">{booking.status === 'pending' ? 'Pending' : 'Finished'}</p>
+            <p className="text-xs text-gray-500">{booking.status === 'requested' ? 'Requested' : 'Finished'}</p>
           </div>
         </div>
         
@@ -290,10 +297,11 @@ const BookingCard = ({ booking, onNudge, isNudging }) => {
 
 const isBookingOverdue = (booking) => {
   if (booking?.is_overdue === true) return true;
-  if (booking?.status !== 'confirmed') return false;
+  if (booking?.status !== 'booked') return false;
   const schedule = booking?.scheduled_time || booking?.created_at;
   if (!schedule) return false;
   return isPast(new Date(schedule));
 };
 
 export default Transactions;
+
