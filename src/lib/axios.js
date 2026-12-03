@@ -1,9 +1,10 @@
 import axios from 'axios';
 
-// Change this URL to your running backend URL
-const BASE_URL = 'http://localhost:3000'; 
-//const BASE_URL =  'https://lifekitbackend.vercel.app'
-//const BASE_URL = 'https://lifekit-api.onrender.com';
+// VITE_API_URL wins; otherwise local backend in dev, live backend in builds.
+// (A hard-coded localhost here once shipped to production.)
+const BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? 'http://localhost:3000' : 'https://lifekitbackend.vercel.app');
 const api = axios.create({
   baseURL: BASE_URL,
 });
