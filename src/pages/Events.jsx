@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import { useDropzone } from 'react-dropzone';
-import { Calendar, Clock, MapPin, DollarSign, Image as ImageIcon, ChevronDown, Trash2, ArrowLeft } from 'lucide-react';
+import { Calendar, Clock, MapPin, Image as ImageIcon, ChevronDown, Trash2, ArrowLeft } from 'lucide-react';
 import api from '../lib/axios';
 import { format } from 'date-fns';
 
@@ -19,7 +18,7 @@ const Events = () => {
   const [sortDate, setSortDate] = useState('Date'); 
 
   // Form State
-  const [formData, setFormData] = useState({
+  const emptyForm = () => ({
     title: '',
     about: '',
     eventDate: '',
@@ -27,11 +26,42 @@ const Events = () => {
     price: '',
     location: '',
     address: '',
+    ticketUrl: '',
     category: 'Theatre',
     isFeatured: false,
     image: null,
     imagePreview: null
   });
+  const [formData, setFormData] = useState(emptyForm);
+  // Set while editing an existing event (the form then saves with PUT).
+  const [editingId, setEditingId] = useState(null);
+  const [existingImage, setExistingImage] = useState('');
+
+  const startEdit = (event) => {
+    setEditingId(event.id);
+    setExistingImage(event.image_url || '');
+    setFormData({
+      title: event.title || '',
+      about: event.description || '',
+      eventDate: String(event.event_date || '').slice(0, 10),
+      eventTime: String(event.event_time || '').slice(0, 5),
+      price: event.price ?? '',
+      location: event.location || '',
+      address: event.address || '',
+      ticketUrl: event.ticket_url || '',
+      category: event.category || 'Theatre',
+      isFeatured: !!event.is_featured,
+      image: null,
+      imagePreview: event.image_url || null,
+    });
+    setSelectedEvent(null);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setExistingImage('');
+    setFormData(emptyForm());
+  };
 
   // --- INITIAL LOAD ---
   useEffect(() => {
@@ -92,15 +122,15 @@ const Events = () => {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: {'image/*': []}, maxFiles: 1 });
 
   const handleSubmit = async () => {
-    if (!formData.title || !formData.eventDate || !formData.price) {
-      alert("Please fill in required fields");
+    if (!formData.title || !formData.eventDate) {
+      alert("Please add a title and a date.");
       return;
     }
     
     setIsSubmitting(true);
 
     try {
-      let finalImageUrl = "";
+      let finalImageUrl = editingId ? existingImage : "";
 
       if (formData.image) {
         const uploadData = new FormData();
@@ -112,38 +142,32 @@ const Events = () => {
         finalImageUrl = uploadRes.data.url;
       }
 
-      await api.post('/events', {
+      const payload = {
         title: formData.title,
         description: formData.about,
         image_url: finalImageUrl,
         event_date: formData.eventDate,
-        event_time: formData.eventTime,
-        price: parseFloat(formData.price),
+        event_time: formData.eventTime || null,
+        // Empty price = free event.
+        price: formData.price === '' ? 0 : parseFloat(formData.price),
         location: formData.location,
         address: formData.address || null,
+        ticket_url: formData.ticketUrl || null,
         category: formData.category || null,
         is_featured: formData.isFeatured
-      });
+      };
+      if (editingId) await api.put(`/events/${editingId}`, payload);
+      else await api.post('/events', payload);
 
-      alert("Event Published!");
-      setFormData({
-        title: '',
-        about: '',
-        eventDate: '',
-        eventTime: '',
-        price: '',
-        location: '',
-        address: '',
-        category: 'Theatre',
-        isFeatured: false,
-        image: null,
-        imagePreview: null
-      });
+      alert(editingId ? "Event updated!" : "Event published!");
+      setEditingId(null);
+      setExistingImage('');
+      setFormData(emptyForm());
       fetchEvents();
 
     } catch (error) {
       console.error(error);
-      alert("Failed to create event");
+      alert(error?.response?.data?.error || "Couldn't save the event.");
     } finally {
       setIsSubmitting(false);
     }
@@ -173,7 +197,12 @@ const Events = () => {
         
         {/* --- LEFT COLUMN: CREATE FORM --- */}
         <div className={`w-full lg:w-[500px] flex flex-col overflow-y-auto pr-2 scrollbar-hide ${selectedEvent ? 'hidden lg:flex' : 'flex'}`}>
-          <h2 className="text-xl lg:text-2xl font-bold text-gray-800 mb-4 lg:mb-6">Create Events</h2>
+          <div className="flex items-center justify-between mb-4 lg:mb-6">
+            <h2 className="text-xl lg:text-2xl font-bold text-gray-800">{editingId ? 'Edit event' : 'Create event'}</h2>
+            {editingId && (
+              <button onClick={cancelEdit} className="text-sm text-gray-500 hover:text-[#89273B]">Cancel</button>
+            )}
+          </div>
           
           <div className="mb-6">
             <label className="block text-sm font-medium text-gray-700 mb-2">Upload Image</label>
@@ -224,11 +253,11 @@ const Events = () => {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Starting Price</label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">₾</span>
                   <input
                     type="number"
                     className="w-full bg-[#F5F5F5] rounded-xl pl-8 pr-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#89273B]"
-                    placeholder="12,500"
+                    placeholder="0 = free"
                     value={formData.price}
                     onChange={e => setFormData({ ...formData, price: e.target.value })}
                   />
@@ -239,7 +268,7 @@ const Events = () => {
                 <input
                   type="text"
                   className="w-full bg-[#F5F5F5] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#89273B]"
-                  placeholder="Emir Palace, Kano Nigeria"
+                  placeholder="Tbilisi Concert Hall"
                   value={formData.location}
                   onChange={e => setFormData({ ...formData, location: e.target.value })}
                 />
@@ -252,10 +281,23 @@ const Events = () => {
               <input
                 type="text"
                 className="w-full bg-[#F5F5F5] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#89273B]"
-                placeholder="123 Kings Road, City, Country"
+                placeholder="1 Melikishvili Ave, Tbilisi"
                 value={formData.address}
                 onChange={e => setFormData({ ...formData, address: e.target.value })}
               />
+            </div>
+
+            {/* Outside ticket seller while LifeKit can't sell tickets */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Ticket link (optional)</label>
+              <input
+                type="url"
+                className="w-full bg-[#F5F5F5] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#89273B]"
+                placeholder="https://tkt.ge/event/..."
+                value={formData.ticketUrl}
+                onChange={e => setFormData({ ...formData, ticketUrl: e.target.value })}
+              />
+              <p className="text-xs text-gray-400 mt-1">The app shows a "Get tickets" button that opens this page.</p>
             </div>
 
             {/* Category selector – must match Flutter categories */}
@@ -300,7 +342,7 @@ const Events = () => {
           </div>
 
           <button onClick={handleSubmit} disabled={isSubmitting} className="mt-8 w-full bg-[#89273B] text-white rounded-xl py-3 font-semibold hover:bg-[#722030] transition-colors shadow-lg shadow-[#89273B]/20">
-            {isSubmitting ? 'Publishing...' : 'Publish'}
+            {isSubmitting ? 'Saving...' : editingId ? 'Save changes' : 'Publish'}
           </button>
         </div>
 
@@ -321,7 +363,13 @@ const Events = () => {
                 </div>
 
                 <div className="mb-4 lg:mb-6">
+                  {selectedEvent.is_past && (
+                    <span className="inline-block mb-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Past · hidden from the app</span>
+                  )}
                   <h2 className="text-xl lg:text-2xl font-bold text-gray-900 mb-2">{selectedEvent.title}</h2>
+                  {selectedEvent.ticket_url && (
+                    <a href={selectedEvent.ticket_url} target="_blank" rel="noreferrer" className="text-xs text-[#89273B] underline break-all">{selectedEvent.ticket_url}</a>
+                  )}
                   <p className="text-gray-500 text-xs lg:text-sm leading-relaxed">{selectedEvent.description || "No description provided."}</p>
                 </div>
 
@@ -355,9 +403,10 @@ const Events = () => {
                     <span className="text-xs lg:text-sm text-gray-500">Starting from</span>
                  </div>
                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <h3 className="text-xl lg:text-2xl font-bold text-gray-900">${selectedEvent.price.toLocaleString()}</h3>
+                    <h3 className="text-xl lg:text-2xl font-bold text-gray-900">{Number(selectedEvent.price) > 0 ? `${Number(selectedEvent.price).toLocaleString()} ₾` : 'Free'}</h3>
                     
                     <div className="flex gap-2 w-full sm:w-auto">
+                      <button onClick={() => startEdit(selectedEvent)} className="flex-1 sm:flex-none px-4 h-10 flex items-center justify-center bg-gray-100 rounded-lg lg:rounded-xl text-gray-700 font-medium text-sm hover:bg-gray-200 transition-colors">Edit</button>
                       <button onClick={() => handleDelete(selectedEvent.id)} className="flex-1 sm:flex-none w-10 h-10 flex items-center justify-center bg-[#FDF0F3] rounded-lg lg:rounded-xl text-[#89273B] hover:bg-red-100 transition-colors" title="Delete Event"><Trash2 size={18} /></button>
                       <button onClick={() => handleToggleStatus(selectedEvent)} className={`flex-1 px-6 py-2 lg:py-3 rounded-lg lg:rounded-xl font-medium text-xs lg:text-base text-white transition-colors shadow-lg ${selectedEvent.is_active ? 'bg-[#89273B] hover:bg-[#722030] shadow-red-900/20' : 'bg-green-600 hover:bg-green-700 shadow-green-900/20'}`}>{selectedEvent.is_active ? 'Deactivate' : 'Activate'}</button>
                     </div>
@@ -387,13 +436,12 @@ const Events = () => {
                         <h3 className="font-bold text-gray-800 text-lg mb-2">{event.title}</h3>
                         <div className="flex items-center gap-6 text-sm text-gray-500 mb-4">
                           <div className="flex items-center gap-2"><Calendar size={14} /><span>{format(new Date(event.event_date), 'MMM d, yyyy')}</span></div>
-                          <div className="flex items-center gap-2"><DollarSign size={14} /><span>{event.price.toLocaleString()}</span></div>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-[#89273B] font-bold text-lg">${event.price.toLocaleString()}</span>
+                          <span className="text-[#89273B] font-bold text-lg">{Number(event.price) > 0 ? `${Number(event.price).toLocaleString()} ₾` : 'Free'}</span>
                           <div className="flex items-center gap-2 text-sm font-medium">
                             <div className={`w-2 h-2 rounded-full ${event.status === 'Active' ? 'bg-green-500' : 'bg-red-500'}`}></div>
-                            <span className={event.status === 'Active' ? 'text-green-700' : 'text-gray-500'}>{event.status}</span>
+                            <span className={event.status === 'Active' ? 'text-green-700' : 'text-gray-500'}>{event.is_past ? 'Past' : event.status}</span>
                           </div>
                         </div>
                       </div>
