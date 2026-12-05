@@ -52,6 +52,9 @@
   "nav": {
     "menuMain": "Главное меню",
     "menuFeatures": "Функции",
+    "menuReview": "На проверку",
+    "menuManage": "Управление",
+    "menuInsights": "Аналитика",
     "menuAccount": "Аккаунт",
     "dashboard": "Панель",
     "events": "События",

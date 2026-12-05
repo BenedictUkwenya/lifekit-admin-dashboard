@@ -99,7 +99,7 @@ const Layout = ({ children }) => {
           ${isSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}
         `}
       >
-        <div className="flex items-center justify-between mb-10">
+        <div className="flex items-center justify-between mb-6 shrink-0">
           <div className="flex items-center gap-2">
             <img src={logo} alt="LifeKit Logo" className="w-8 h-8" />
             <span className="text-2xl font-bold tracking-tight text-[#89273B]">LifeKit</span>
@@ -112,37 +112,35 @@ const Layout = ({ children }) => {
           </button>
         </div>
 
-        <div className="space-y-1 flex-1 overflow-y-auto scrollbar-hide">
-          <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-4 px-4">{t('nav.menuMain')}</p>
-          <SidebarItem icon={LayoutDashboard} label={t('nav.dashboard')}    path="/"             onClick={() => handleNavigation('/')} />
-          <SidebarItem icon={Calendar}        label={t('nav.events')}        path="/events"       onClick={() => handleNavigation('/events')} />
-          <SidebarItem icon={BarChart3}       label={t('nav.activities')}    path="/activities"   onClick={() => handleNavigation('/activities')} />
-          <SidebarItem icon={CreditCard}      label={t('nav.transactions')}  path="/transactions" onClick={() => handleNavigation('/transactions')} />
-
-          <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mt-8 mb-4 px-4">{t('nav.menuFeatures')}</p>
-          <SidebarItem icon={PieChart}        label={t('nav.deepAnalysis')}  path="/analysis"     onClick={() => handleNavigation('/analysis')} />
-          <SidebarItem icon={MessageSquare}   label={t('nav.feedback')}      path="/feedback"     onClick={() => handleNavigation('/feedback')} />
-          <SidebarItem icon={ClipboardList}   label={t('nav.requests')}      path="/requests"     onClick={() => handleNavigation('/requests')} />
-          <SidebarItem icon={Users}           label={t('nav.userMonitor')}   path="/users"        onClick={() => handleNavigation('/users')} />
-          <SidebarItem icon={BadgeCheck}     label={t('nav.verifications')} path="/verifications" onClick={() => handleNavigation('/verifications')} />
-          <SidebarItem icon={Store}          label={t('nav.listings')}      path="/listings"      onClick={() => handleNavigation('/listings')} />
-          <SidebarItem icon={Flag}           label={t('nav.moderation')}    path="/moderation"    onClick={() => handleNavigation('/moderation')} />
-          <SidebarItem icon={Banknote}       label={t('nav.payouts')}       path="/payouts"       onClick={() => handleNavigation('/payouts')} />
-          <SidebarItem icon={AlarmClock}     label={t('nav.paymentAlerts')} path="/payment-alerts" onClick={() => handleNavigation('/payment-alerts')} />
-          <SidebarItem icon={ShieldCheck}    label={t('nav.certificates')}  path="/certificates"  onClick={() => handleNavigation('/certificates')} />
-          <SidebarItem icon={FileSignature}  label={t('nav.agreements')}    path="/agreements"    onClick={() => handleNavigation('/agreements')} />
-
-          <SidebarItem icon={AlertTriangle}   label={t('nav.disputes')}      path="/disputes"     onClick={() => handleNavigation('/disputes')} />
-          <SidebarItem icon={LifeBuoy}        label={t('nav.support')}       path="/support"      onClick={() => handleNavigation('/support')} />
-        </div>
-
-        <div className="space-y-1 mt-auto pt-4 border-t border-gray-50">
-          <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-4 px-4">{t('nav.menuAccount')}</p>
-          <SidebarItem icon={Settings}      label={t('nav.settings')}     path="/settings" onClick={() => handleNavigation('/settings')} />
-          <SidebarItem icon={MessageSquare} label={t('nav.feeds')}        path="/feeds"    onClick={() => handleNavigation('/feeds')} />
-          <SidebarItem icon={Users}         label={t('nav.communities')}  path="/groups"   onClick={() => handleNavigation('/groups')} />
-          <SidebarItem icon={LogOut}        label={t('nav.logout')}       onClick={handleLogout} />
-        </div>
+        {/* One scrolling menu: every page stays reachable at any zoom or screen height. */}
+        <nav className="space-y-1 flex-1 overflow-y-auto -mx-2 px-2 pb-4">
+          <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-3 px-4">{t('nav.menuMain')}</p>
+          <SidebarItem icon={LayoutDashboard} label={t('nav.dashboard')} path="/" onClick={() => handleNavigation('/')} />
+          <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mt-6 mb-3 px-4">{t('nav.menuReview')}</p>
+          <SidebarItem icon={Store} label={t('nav.listings')} path="/listings" onClick={() => handleNavigation('/listings')} />
+          <SidebarItem icon={BadgeCheck} label={t('nav.verifications')} path="/verifications" onClick={() => handleNavigation('/verifications')} />
+          <SidebarItem icon={Flag} label={t('nav.moderation')} path="/moderation" onClick={() => handleNavigation('/moderation')} />
+          <SidebarItem icon={AlertTriangle} label={t('nav.disputes')} path="/disputes" onClick={() => handleNavigation('/disputes')} />
+          <SidebarItem icon={LifeBuoy} label={t('nav.support')} path="/support" onClick={() => handleNavigation('/support')} />
+          <SidebarItem icon={AlarmClock} label={t('nav.paymentAlerts')} path="/payment-alerts" onClick={() => handleNavigation('/payment-alerts')} />
+          <SidebarItem icon={Banknote} label={t('nav.payouts')} path="/payouts" onClick={() => handleNavigation('/payouts')} />
+          <SidebarItem icon={ShieldCheck} label={t('nav.certificates')} path="/certificates" onClick={() => handleNavigation('/certificates')} />
+          <SidebarItem icon={FileSignature} label={t('nav.agreements')} path="/agreements" onClick={() => handleNavigation('/agreements')} />
+          <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mt-6 mb-3 px-4">{t('nav.menuManage')}</p>
+          <SidebarItem icon={Users} label={t('nav.userMonitor')} path="/users" onClick={() => handleNavigation('/users')} />
+          <SidebarItem icon={Calendar} label={t('nav.events')} path="/events" onClick={() => handleNavigation('/events')} />
+          <SidebarItem icon={MessageSquare} label={t('nav.feeds')} path="/feeds" onClick={() => handleNavigation('/feeds')} />
+          <SidebarItem icon={Users} label={t('nav.communities')} path="/groups" onClick={() => handleNavigation('/groups')} />
+          <SidebarItem icon={ClipboardList} label={t('nav.requests')} path="/requests" onClick={() => handleNavigation('/requests')} />
+          <SidebarItem icon={MessageSquare} label={t('nav.feedback')} path="/feedback" onClick={() => handleNavigation('/feedback')} />
+          <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mt-6 mb-3 px-4">{t('nav.menuInsights')}</p>
+          <SidebarItem icon={BarChart3} label={t('nav.activities')} path="/activities" onClick={() => handleNavigation('/activities')} />
+          <SidebarItem icon={CreditCard} label={t('nav.transactions')} path="/transactions" onClick={() => handleNavigation('/transactions')} />
+          <SidebarItem icon={PieChart} label={t('nav.deepAnalysis')} path="/analysis" onClick={() => handleNavigation('/analysis')} />
+          <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mt-6 mb-3 px-4">{t('nav.menuAccount')}</p>
+          <SidebarItem icon={Settings} label={t('nav.settings')} path="/settings" onClick={() => handleNavigation('/settings')} />
+          <SidebarItem icon={LogOut} label={t('nav.logout')} onClick={handleLogout} />
+        </nav>
       </aside>
 
       {/* MAIN CONTENT AREA */}

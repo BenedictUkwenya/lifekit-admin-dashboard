@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
-import { DollarSign, ShoppingBag, Users, Activity, X, Search, Filter } from 'lucide-react';
+import { Banknote, ShoppingBag, Users, Activity, X, Search, Filter } from 'lucide-react';
 import api from '../lib/axios';
 import { format } from 'date-fns';
 
@@ -112,7 +112,7 @@ const Dashboard = () => {
 
       {/* Stats Cards - Responsive Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-6 sm:mb-10">
-        <StatCard icon={DollarSign} label={t('dashboard.totalRevenue')} value={`$${stats?.total_revenue?.toLocaleString() || '0'}`} colorClass="bg-[#F9E3E3]" liveDataLabel={t('dashboard.liveData')} />
+        <StatCard icon={Banknote} label={t('dashboard.totalRevenue')} value={`${Number(stats?.total_revenue || 0).toLocaleString()} ₾`} colorClass="bg-[#F9E3E3]" liveDataLabel={t('dashboard.liveData')} />
         <StatCard icon={ShoppingBag} label={t('dashboard.totalBookings')} value={stats?.total_bookings || '0'} colorClass="bg-[#E3E6F9]" liveDataLabel={t('dashboard.liveData')} />
         <StatCard icon={Activity} label={t('dashboard.pendingReviews')} value={stats?.pending_reviews || '0'} colorClass="bg-[#F9F3E3]" liveDataLabel={t('dashboard.liveData')} />
         <StatCard icon={Users} label={t('dashboard.totalUsers')} value={stats?.total_users || '0'} colorClass="bg-[#E3F9E9]" liveDataLabel={t('dashboard.liveData')} />

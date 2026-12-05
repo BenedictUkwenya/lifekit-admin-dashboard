@@ -52,6 +52,9 @@
   "nav": {
     "menuMain": "მთავარი მენიუ",
     "menuFeatures": "ფუნქციები",
+    "menuReview": "განსახილველი",
+    "menuManage": "მართვა",
+    "menuInsights": "ანალიტიკა",
     "menuAccount": "ანგარიში",
     "dashboard": "პანელი",
     "events": "ღონისძიებები",

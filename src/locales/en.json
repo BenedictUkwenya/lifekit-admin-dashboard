@@ -52,6 +52,9 @@
   "nav": {
     "menuMain": "Main Menu",
     "menuFeatures": "Features",
+    "menuReview": "To review",
+    "menuManage": "Manage",
+    "menuInsights": "Insights",
     "menuAccount": "Account",
     "dashboard": "Dashboard",
     "events": "Events",
