@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import api from '../lib/axios';
-import { Users, Ban, PauseCircle, AlertTriangle, X } from 'lucide-react';
+import { Users, Ban, PauseCircle, AlertTriangle, X, Crown } from 'lucide-react';
+import PlanGrantModal from '../components/PlanGrantModal';
+import PlanBadge from '../components/PlanBadge';
 import { useLocation } from 'react-router-dom';
 
 const UserMonitor = () => {
@@ -10,6 +11,7 @@ const UserMonitor = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [warnUser, setWarnUser] = useState(null);
   const [warningMessage, setWarningMessage] = useState('');
+  const [planUser, setPlanUser] = useState(null);
   const location = useLocation();
   const focusedUserId = useMemo(() => {
     const params = new URLSearchParams(location.search);
@@ -113,6 +115,7 @@ const UserMonitor = () => {
                     <th className="pb-3 lg:pb-4 font-medium pl-2 sm:pl-4">Name</th>
                     <th className="pb-3 lg:pb-4 font-medium hidden sm:table-cell">Email</th>
                     <th className="pb-3 lg:pb-4 font-medium hidden md:table-cell">Role</th>
+                    <th className="pb-3 lg:pb-4 font-medium hidden lg:table-cell">Plan</th>
                     <th className="pb-3 lg:pb-4 font-medium">Status</th>
                     <th className="pb-3 lg:pb-4 font-medium text-right pr-2 sm:pr-4">Actions</th>
                   </tr>
@@ -135,6 +138,9 @@ const UserMonitor = () => {
                       <td className="py-3 lg:py-4 text-gray-600 hidden md:table-cell">
                         {user.role || 'user'}
                       </td>
+                      <td className="py-3 lg:py-4 hidden lg:table-cell">
+                        <PlanBadge user={user} />
+                      </td>
                       <td className="py-3 lg:py-4">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap ${getStatusStyle(user.status)}`}>
                           {(user.status || 'unknown').toString().charAt(0).toUpperCase() + (user.status || 'unknown').toString().slice(1)}
@@ -142,6 +148,13 @@ const UserMonitor = () => {
                       </td>
                       <td className="py-3 lg:py-4 pr-2 sm:pr-4">
                         <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => setPlanUser(user)}
+                            className="inline-flex items-center gap-2 px-3 py-2 border border-emerald-200 text-emerald-700 rounded-lg text-xs font-semibold hover:bg-emerald-50 transition-colors"
+                          >
+                            <Crown size={14} />
+                            Plan
+                          </button>
                           <button
                             onClick={() => handleStatusUpdate(user.id, 'blocked')}
                             className="inline-flex items-center gap-2 px-3 py-2 border border-red-200 text-red-600 rounded-lg text-xs font-semibold hover:bg-red-50 transition-colors"
@@ -172,7 +185,7 @@ const UserMonitor = () => {
                   ))}
                   {users.length === 0 && (
                     <tr>
-                      <td colSpan="5" className="text-center py-6 lg:py-8 text-gray-500 text-xs lg:text-sm">
+                      <td colSpan="6" className="text-center py-6 lg:py-8 text-gray-500 text-xs lg:text-sm">
                         No users found.
                       </td>
                     </tr>
@@ -183,6 +196,14 @@ const UserMonitor = () => {
           )}
         </div>
       </div>
+
+      {planUser && (
+        <PlanGrantModal
+          user={planUser}
+          onClose={() => setPlanUser(null)}
+          onSaved={async () => { setPlanUser(null); await fetchUsers(); }}
+        />
+      )}
 
       {warnUser && (
         <>
