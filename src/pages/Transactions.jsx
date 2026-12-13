@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import api from '../lib/axios';
 import { format, isFuture, isPast } from 'date-fns';
-import { Search, Clock, CheckCircle, Calendar, AlertTriangle } from 'lucide-react';
+import { Search, Clock, CheckCircle, Calendar, AlertTriangle, Download } from 'lucide-react';
 
 const Transactions = () => {
   const [bookings, setBookings] = useState([]);
   const [filteredBookings, setFilteredBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [overdueJobs, setOverdueJobs] = useState(0);
+  const [totals, setTotals] = useState(null);
   const [nudgeLoadingById, setNudgeLoadingById] = useState({});
   
   // Filters
@@ -59,6 +60,7 @@ const Transactions = () => {
       setBookings(bookingRows);
       setFilteredBookings(bookingRows);
       setOverdueJobs(payload.stats?.overdue_jobs ?? computedOverdueJobs);
+      setTotals(payload.totals || null);
     } catch (error) {
       console.error("Failed to load bookings", error);
     } finally {
@@ -85,6 +87,36 @@ const Transactions = () => {
         <h1 className="text-2xl lg:text-3xl font-bold text-gray-800 mb-4 lg:mb-6">Track Bookings</h1>
 
         {/* --- HEADER: FILTERS & SEARCH --- */}
+        {/* Where the money goes (payments brief step 4) */}
+        {totals && (
+          <div className="mb-4 lg:mb-6 bg-white rounded-2xl border border-gray-100 shadow-sm p-4 lg:p-5">
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm font-semibold text-gray-700">Money (bookings shown below)</p>
+              <button
+                onClick={() => exportCsv(filteredBookings)}
+                className="flex items-center gap-1 text-xs font-semibold text-[#89273B] px-3 py-1.5 rounded-full bg-[#F9EAEB] hover:bg-pink-100"
+              >
+                <Download size={14} /> Export CSV
+              </button>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {[
+                ['Captured', totals.captured],
+                ['LifeKit fees (5%)', totals.service_fee],
+                ['Flitt fees', totals.flitt_fee],
+                ['Provider shares', totals.provider_share],
+                ['LifeKit net', totals.lifekit_net],
+              ].map(([label, v]) => (
+                <div key={label} className="rounded-xl bg-gray-50 px-3 py-2">
+                  <p className="text-[11px] text-gray-500 font-medium">{label}</p>
+                  <p className="text-base font-bold text-gray-900">{gel(v)}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-[11px] text-gray-400">Flitt fees are estimated (2% Georgian / 2.5% foreign cards) until Flitt reports its own figure. Held money is not counted until it is captured.</p>
+          </div>
+        )}
+
         <div className="mb-4 lg:mb-6">
           <div className="bg-white rounded-2xl border border-red-100 shadow-sm p-4 lg:p-5 max-w-xs">
             <div className="flex items-center justify-between">
@@ -169,6 +201,7 @@ const BookingCard = ({ booking, onNudge, isNudging }) => {
   const date = new Date(booking.scheduled_time || booking.created_at);
   const isDatePast = isPast(date); // Check if date is in the past
   const isOverdue = isBookingOverdue(booking);
+  const m = booking.money;
   
   // 2. Logic: Status Badge
   // Default State
@@ -266,8 +299,33 @@ const BookingCard = ({ booking, onNudge, isNudging }) => {
       <div className="mt-auto">
         <div className="flex justify-between items-center mb-4 lg:mb-6 text-sm lg:text-base">
           <span className="text-gray-500 font-medium">Total</span>
-          <span className="text-lg lg:text-xl font-bold text-gray-900">${booking.total_price?.toLocaleString()}</span>
+          <span className="text-lg lg:text-xl font-bold text-gray-900">{gel(m?.total ?? booking.total_price)}</span>
         </div>
+
+        {/* Money breakdown for this booking */}
+        {expanded && m && (
+          <div className="mb-4 rounded-xl bg-gray-50 p-3 text-xs space-y-1">
+            {[
+              ['Service price', gel(m.service_price)],
+              ['LifeKit fee', gel(m.service_fee)],
+              ...(m.payment_method === 'card'
+                ? [
+                    ['Captured', m.captured == null ? 'Held on card' : gel(m.captured)],
+                    [`Flitt fee${m.flitt_fee_estimated ? ' (est.)' : ''}${m.card_origin && m.card_origin !== 'unknown' ? ` · ${m.card_origin === 'foreign' ? 'foreign card' : 'Georgian card'}` : ''}`, gel(m.flitt_fee)],
+                    ...(m.refunded > 0 ? [['Refunded', gel(m.refunded)]] : []),
+                  ]
+                : [['Paid', 'Directly to provider']]),
+              ['Provider share', gel(m.provider_share)],
+              ...(m.payment_method === 'card' && m.captured != null ? [['LifeKit net', gel(m.lifekit_net)]] : []),
+              ...(m.flitt_reference ? [['Flitt ref', m.flitt_payment_id ? `${m.flitt_reference} · ${m.flitt_payment_id}` : m.flitt_reference]] : []),
+            ].map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-2">
+                <span className="text-gray-500">{k}</span>
+                <span className="font-semibold text-gray-800 text-right">{v}</span>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="flex gap-2 lg:gap-3">
           <button 
@@ -293,6 +351,29 @@ const BookingCard = ({ booking, onNudge, isNudging }) => {
 
     </div>
   );
+};
+
+const gel = (v) => `${(Number(v) || 0).toFixed(2)} ₾`;
+
+/** Every booking's money as a spreadsheet (for accounting / Flitt reconciliation). */
+const exportCsv = (rows) => {
+  const head = ['Date', 'Booking', 'Service', 'Provider', 'Status', 'Payment', 'Service price', 'LifeKit fee', 'Total',
+    'Captured', 'Refunded', 'Card', 'Flitt fee', 'Flitt fee estimated', 'Provider share', 'LifeKit net', 'Flitt order', 'Flitt payment id'];
+  const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = rows.map((b) => {
+    const m = b.money || {};
+    return [
+      b.created_at?.slice(0, 10), b.id, b.services?.title, b.services?.profiles?.full_name, b.status, m.payment_method,
+      m.service_price, m.service_fee, m.total, m.captured ?? '', m.refunded, m.card_origin ?? '', m.flitt_fee,
+      m.flitt_fee_estimated ? 'yes' : 'no', m.provider_share, m.lifekit_net, m.flitt_reference ?? '', m.flitt_payment_id ?? '',
+    ].map(q).join(',');
+  });
+  const blob = new Blob([[head.map(q).join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `lifekit-bookings-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 };
 
 const isBookingOverdue = (booking) => {
