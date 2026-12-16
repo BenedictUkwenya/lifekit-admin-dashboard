@@ -15,6 +15,7 @@ const EVENTS = {
   partner_cta: 'Clicked "Partner with us"',
   form_started: 'Started filling a form',
   waitlist_submitted: 'Joined the waitlist',
+  waitlist_already: 'Tried to join again (already on the list)',
   referral_signup: 'Signed up through a friend\'s link',
   referral_shared: 'Shared their referral link',
   questionnaire_completed: 'Answered the waitlist questions',

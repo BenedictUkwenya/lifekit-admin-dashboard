@@ -81,7 +81,7 @@ export default function PersonDrawer({ userId, phId, title, subtitle, onClose })
               {first?.device && <Chip><Smartphone size={11} className="inline -mt-0.5" /> {first.device} · {first.browser}</Chip>}
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full" aria-label="Close"><X size={18} /></button>
+          <button onClick={onClose} className="p-2 bg-transparent border-0 hover:bg-gray-100 rounded-full" aria-label="Close"><X size={18} /></button>
         </header>
 
         {app?.counts && (
@@ -95,7 +95,7 @@ export default function PersonDrawer({ userId, phId, title, subtitle, onClose })
         {userId && (
           <div className="flex gap-1 px-5 pt-4">
             {[['app', `In the app (${app?.timeline?.length ?? '…'})`], ['web', `On the website (${web?.length ?? '…'})`]].map(([k, l]) => (
-              <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-full text-xs font-semibold ${tab === k ? 'bg-[#89273B] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>{l}</button>
+              <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-full text-xs font-semibold border-0 ${tab === k ? 'bg-[#89273B] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>{l}</button>
             ))}
           </div>
         )}

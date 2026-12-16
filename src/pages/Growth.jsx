@@ -41,7 +41,7 @@ export default function Growth() {
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     loadLive();
-    const t = setInterval(loadLive, 30000);
+    const t = setInterval(() => { if (document.visibilityState === 'visible') loadLive(); }, 60000);
     return () => clearInterval(t);
   }, [loadLive]);
 
@@ -67,7 +67,7 @@ export default function Growth() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex bg-white border border-gray-200 rounded-full p-1">
               {RANGES.map(([d, l]) => (
-                <button key={d} onClick={() => setDays(d)} className={`px-3 py-1.5 rounded-full text-xs font-semibold ${days === d ? 'bg-[#89273B] text-white' : 'text-gray-600 hover:bg-gray-50'}`}>{l}</button>
+                <button key={d} onClick={() => setDays(d)} className={`px-3 py-1.5 rounded-full text-xs font-semibold border-0 ${days === d ? 'bg-[#89273B] text-white' : 'bg-transparent text-gray-600 hover:bg-gray-50'}`}>{l}</button>
               ))}
             </div>
             <label className="flex items-center gap-2 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-full px-3 py-2 cursor-pointer">
@@ -179,17 +179,36 @@ export default function Growth() {
           </div>
         </div>
 
+        <Card title="Latest sign-ups" hint="Who joined, newest first. Click someone to see what they did on the website." right={<Link to="/leads" className="text-xs font-semibold text-[#89273B]">All leads →</Link>}>
+          {data?.recent?.length ? (
+            <div className="divide-y divide-gray-50 -mx-2">
+              {data.recent.map((r) => (
+                <button key={`${r.type}${r.id}`} onClick={() => setPerson({ phId: r.ph_id, title: r.name || r.email, subtitle: r.email })} disabled={!r.ph_id}
+                  className="w-full text-left flex flex-wrap items-center gap-x-3 gap-y-0.5 px-2 py-2.5 bg-transparent border-0 hover:bg-gray-50 rounded-lg disabled:cursor-default">
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${TYPE_TONE[r.type] || 'bg-gray-100 text-gray-600'}`}>{TYPE_LABEL[r.type] || r.type}</span>
+                  <span className="text-sm font-medium text-gray-900">{r.name ? `${r.name} · ` : ''}{r.email}</span>
+                  {r.detail && <span className="text-xs text-gray-500">{r.detail}</span>}
+                  <span className="text-xs text-gray-400 ml-auto">{[srcOf(r), (r.lang || '').toUpperCase(), timeAgo(r.created_at)].filter(Boolean).join(' · ')}</span>
+                </button>
+              ))}
+            </div>
+          ) : <Empty text="No sign-ups in this period yet." />}
+        </Card>
+
         <CampaignLinks />
 
         {/* Live feed */}
-        <Card title={<span className="flex items-center gap-2"><Radio size={16} className="text-red-500 animate-pulse" /> Live on the website</span>} hint="Last 48 hours, refreshes every 30 seconds. Click a row to see that visitor's whole visit.">
+        <Card title={<span className="flex items-center gap-2"><Radio size={16} className="text-red-500 animate-pulse" /> Live on the website</span>} hint="Last 48 hours, refreshes every minute. Click a row to see that visitor's whole visit.">
           {live?.length ? (
             <div className="divide-y divide-gray-50 max-h-[420px] overflow-y-auto -mx-2">
               {live.map((e, i) => (
-                <button key={`${e.timestamp}${i}`} onClick={() => setPerson({ phId: e.distinct_id, title: 'Website visitor', subtitle: [e.city, e.country].filter(Boolean).join(', ') })}
-                  className="w-full text-left flex items-center gap-3 px-2 py-2 hover:bg-gray-50 rounded-lg">
+                <button key={`${e.timestamp}${i}`} onClick={() => setPerson({ phId: e.distinct_id, title: e.person?.name || e.person?.email || 'Website visitor', subtitle: e.person ? e.person.email : [e.city, e.country].filter(Boolean).join(', ') })}
+                  className="w-full text-left flex items-center gap-3 px-2 py-2 bg-transparent border-0 hover:bg-gray-50 rounded-lg">
                   <span className="text-[11px] text-gray-400 w-16 shrink-0">{timeAgo(e.timestamp)}</span>
-                  <span className="text-sm text-gray-800 flex-1 truncate">{e.event === '$pageview' ? <>Viewed <b className="font-medium">{e.path}</b></> : eventLabel(e.event)}</span>
+                  <span className="text-sm text-gray-800 flex-1 truncate">
+                    {e.person && <b className="font-semibold text-[#89273B] mr-1.5">{e.person.name || e.person.email}</b>}
+                    {e.event === '$pageview' ? <>Viewed <b className="font-medium">{e.path}</b></> : eventLabel(e.event)}
+                  </span>
                   <span className="text-[11px] text-gray-400 shrink-0 hidden sm:inline">{[e.city, e.country].filter(Boolean).join(', ')}{e.device ? ` · ${e.device}` : ''}{e.lang ? ` · ${e.lang.toUpperCase()}` : ''}</span>
                 </button>
               ))}
@@ -242,6 +261,10 @@ function CampaignLinks() {
     </Card>
   );
 }
+
+const TYPE_LABEL = { waitlist: 'Waitlist', provider: 'Provider', contact: 'Message', service: 'Service request', city: 'City request' };
+const TYPE_TONE = { waitlist: 'bg-amber-50 text-amber-800', provider: 'bg-emerald-50 text-emerald-700', contact: 'bg-blue-50 text-blue-700' };
+const srcOf = (r) => { const a = r.attribution || {}; return [a.utm_source || a.referrer_domain || (r.source && r.source !== 'website' ? r.source : 'direct'), a.utm_campaign].filter(Boolean).join(' / '); };
 
 const fmtDur = (s) => { const v = Math.round(Number(s) || 0); return v < 60 ? `${v}s` : `${Math.floor(v / 60)}m ${v % 60}s`; };
 const prettySource = (s) => (!s || s === '$direct' ? 'Direct / typed in' : s.replace(/^www\./, ''));
