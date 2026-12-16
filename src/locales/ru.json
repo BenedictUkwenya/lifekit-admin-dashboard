@@ -50,6 +50,8 @@
     "closed": "Закрыто"
   },
   "nav": {
+    "growth": "Рост",
+    "leads": "Заявки",
     "menuMain": "Главное меню",
     "menuFeatures": "Функции",
     "menuReview": "На проверку",

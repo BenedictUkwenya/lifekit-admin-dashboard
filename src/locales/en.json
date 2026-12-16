@@ -50,6 +50,8 @@
     "closed": "Closed"
   },
   "nav": {
+    "growth": "Growth",
+    "leads": "Leads",
     "menuMain": "Main Menu",
     "menuFeatures": "Features",
     "menuReview": "To review",

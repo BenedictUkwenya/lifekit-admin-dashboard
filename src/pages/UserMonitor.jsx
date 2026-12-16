@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Layout from '../components/Layout';
 import api from '../lib/axios';
-import { Users, Ban, PauseCircle, AlertTriangle, X, Crown } from 'lucide-react';
+import { Users, Ban, PauseCircle, AlertTriangle, X, Crown, Activity, FlaskConical, Search } from 'lucide-react';
+import PersonDrawer from '../components/PersonDrawer';
+import { timeAgo } from '../lib/growth';
 import PlanGrantModal from '../components/PlanGrantModal';
 import PlanBadge from '../components/PlanBadge';
 import { useLocation } from 'react-router-dom';
@@ -12,6 +14,10 @@ const UserMonitor = () => {
   const [warnUser, setWarnUser] = useState(null);
   const [warningMessage, setWarningMessage] = useState('');
   const [planUser, setPlanUser] = useState(null);
+  const [activityUser, setActivityUser] = useState(null);
+  const [showTest, setShowTest] = useState(false);
+  const [q, setQ] = useState('');
+  const [kind, setKind] = useState('all');
   const location = useLocation();
   const focusedUserId = useMemo(() => {
     const params = new URLSearchParams(location.search);
@@ -51,6 +57,33 @@ const UserMonitor = () => {
       alert('Failed to update status.');
     }
   };
+
+  const toggleTest = async (user) => {
+    try {
+      const { data } = await api.patch(`/admin/growth/users/${user.id}`, { is_test: !user.is_test });
+      setUsers((list) => list.map((u) => (u.id === user.id ? { ...u, is_test: data.is_test } : u)));
+    } catch (e) {
+      alert(e.response?.data?.error || 'Could not change this account.');
+    }
+  };
+
+  // Real people by default; test, demo and team accounts only when asked.
+  const real = useMemo(() => users.filter((u) => !u.is_test), [users]);
+  const shown = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return (showTest ? users : real).filter((u) => (
+      (kind === 'all' || (kind === 'providers' ? u.is_service_provider : !u.is_service_provider))
+      && (!s || [u.full_name, u.email, u.username, u.phone_number, u.country].join(' ').toLowerCase().includes(s))
+    ));
+  }, [users, real, showTest, q, kind]);
+  const weekAgo = Date.now() - 7 * 86400000;
+  const stats = [
+    ['Real people', real.length],
+    ['Providers', real.filter((u) => u.is_service_provider).length],
+    ['Active in 7 days', real.filter((u) => u.last_active_at && new Date(u.last_active_at).getTime() > weekAgo).length],
+    ['Joined in 7 days', real.filter((u) => new Date(u.created_at).getTime() > weekAgo).length],
+    ['Test / team (hidden)', users.length - real.length],
+  ];
 
   const handleSendWarning = async () => {
     if (!warnUser) return;
@@ -93,16 +126,35 @@ const UserMonitor = () => {
           </div>
           <div>
             <h1 className="text-2xl lg:text-3xl font-bold text-gray-800">User Monitor</h1>
-            <p className="text-sm text-gray-500">Manage user access and warnings</p>
+            <p className="text-sm text-gray-500">Everyone with an app account: what they did, access and warnings</p>
           </div>
         </div>
 
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4 lg:mb-6">
+          {stats.map(([k, v]) => (
+            <div key={k} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+              <div className="text-xs text-gray-500 font-medium">{k}</div>
+              <div className="text-2xl font-bold text-gray-900 mt-1">{v}</div>
+            </div>
+          ))}
+        </div>
+
         <div className="bg-white rounded-2xl lg:rounded-3xl p-4 lg:p-8 shadow-sm border border-gray-100 w-full">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg lg:text-xl font-bold text-gray-800">All Users</h3>
-            <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-              {users.length} Total
-            </span>
+          <div className="flex flex-wrap items-center gap-2 mb-6">
+            <h3 className="text-lg lg:text-xl font-bold text-gray-800 mr-auto">{showTest ? 'All accounts' : 'Real people'}</h3>
+            <div className="relative">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, phone…" className="pl-8 pr-3 py-2 border border-gray-200 rounded-full text-sm w-56 focus:outline-none focus:border-[#89273B]" />
+            </div>
+            <select value={kind} onChange={(e) => setKind(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-full text-sm bg-white">
+              <option value="all">Everyone</option>
+              <option value="providers">Providers</option>
+              <option value="customers">Customers</option>
+            </select>
+            <label className="flex items-center gap-2 text-xs font-medium text-gray-600 border border-gray-200 rounded-full px-3 py-2 cursor-pointer">
+              <input type="checkbox" checked={showTest} onChange={(e) => setShowTest(e.target.checked)} className="accent-[#89273B]" /> Show test accounts
+            </label>
+            <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1.5 rounded-full">{shown.length} shown</span>
           </div>
 
           {isLoading ? (
@@ -121,16 +173,20 @@ const UserMonitor = () => {
                   </tr>
                 </thead>
                 <tbody className="text-xs sm:text-sm">
-                  {users.map((user) => (
+                  {shown.map((user) => (
                     <tr
                       key={user.id}
                       id={`user-row-${user.id}`}
                       className={`border-b border-gray-50 hover:bg-gray-50 transition-colors ${
                         focusedUserId === user.id ? 'bg-[#FDF0F3]' : ''
-                      }`}
+                      } ${user.is_test ? 'opacity-60' : ''}`}
                     >
                       <td className="py-3 lg:py-4 pl-2 sm:pl-4 font-medium text-gray-900">
-                        {user.full_name || 'Unknown'}
+                        <button onClick={() => setActivityUser(user)} className="text-left font-medium bg-transparent border-0 p-0 shadow-none hover:text-[#89273B] hover:underline">{user.full_name || 'Unknown'}</button>
+                        {user.is_test && <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold align-middle">Test</span>}
+                        <div className="text-[11px] text-gray-400 font-normal">
+                          Joined {timeAgo(user.created_at)}{user.last_active_at ? ` · active ${timeAgo(user.last_active_at)}` : ''}
+                        </div>
                       </td>
                       <td className="py-3 lg:py-4 text-gray-600 hidden sm:table-cell">
                         {user.email || '—'}
@@ -148,6 +204,21 @@ const UserMonitor = () => {
                       </td>
                       <td className="py-3 lg:py-4 pr-2 sm:pr-4">
                         <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => setActivityUser(user)}
+                            className="inline-flex items-center gap-2 px-3 py-2 border border-gray-200 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-50 transition-colors"
+                          >
+                            <Activity size={14} />
+                            Activity
+                          </button>
+                          <button
+                            onClick={() => toggleTest(user)}
+                            title={user.is_test ? 'Count this account as a real person again' : 'Hide this account from the numbers (test, demo or team)'}
+                            className={`inline-flex items-center gap-2 px-3 py-2 border rounded-lg text-xs font-semibold transition-colors ${user.is_test ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-gray-200 text-gray-500 hover:bg-gray-50'}`}
+                          >
+                            <FlaskConical size={14} />
+                            {user.is_test ? 'Test' : 'Real'}
+                          </button>
                           <button
                             onClick={() => setPlanUser(user)}
                             className="inline-flex items-center gap-2 px-3 py-2 border border-emerald-200 text-emerald-700 rounded-lg text-xs font-semibold hover:bg-emerald-50 transition-colors"
@@ -183,7 +254,7 @@ const UserMonitor = () => {
                       </td>
                     </tr>
                   ))}
-                  {users.length === 0 && (
+                  {shown.length === 0 && (
                     <tr>
                       <td colSpan="6" className="text-center py-6 lg:py-8 text-gray-500 text-xs lg:text-sm">
                         No users found.
@@ -196,6 +267,10 @@ const UserMonitor = () => {
           )}
         </div>
       </div>
+
+      {activityUser && (
+        <PersonDrawer userId={activityUser.id} title={activityUser.full_name} subtitle={activityUser.email} onClose={() => setActivityUser(null)} />
+      )}
 
       {planUser && (
         <PlanGrantModal

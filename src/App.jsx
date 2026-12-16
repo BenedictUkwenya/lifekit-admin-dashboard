@@ -12,6 +12,8 @@ import Settings from './pages/Settings';
 import Feeds from './pages/Feeds';
 import Groups from './pages/Groups';
 import Requests from './pages/Requests';
+import Growth from './pages/Growth';
+import Leads from './pages/Leads';
 import UserMonitor from './pages/UserMonitor';
 import Support from './pages/Support';
 import Disputes from './pages/Disputes';
@@ -52,6 +54,8 @@ function App() {
         <Route path="/groups" element={<PrivateRoute><Groups /></PrivateRoute>} />
         <Route path="/requests" element={<PrivateRoute><Requests /></PrivateRoute>} />
         <Route path="/users" element={<PrivateRoute><UserMonitor /></PrivateRoute>} />
+        <Route path="/growth" element={<PrivateRoute><Growth /></PrivateRoute>} />
+        <Route path="/leads" element={<PrivateRoute><Leads /></PrivateRoute>} />
         <Route path="/support" element={<PrivateRoute><Support /></PrivateRoute>} />
         <Route path="/disputes" element={<PrivateRoute><Disputes /></PrivateRoute>} />
 

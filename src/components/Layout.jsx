@@ -4,7 +4,8 @@ import {
   LayoutDashboard, Calendar, BarChart3, CreditCard,
   MessageSquare, Settings, LogOut, Search, Bell,
   Moon, Menu, X as CloseIcon, PieChart, ClipboardList,
-  Users, LifeBuoy, AlertTriangle, BadgeCheck, Store, Flag, Banknote, AlarmClock, ShieldCheck, FileSignature
+  Users, LifeBuoy, AlertTriangle, BadgeCheck, Store, Flag, Banknote, AlarmClock, ShieldCheck, FileSignature,
+  Rocket, Contact,
 } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import api from '../lib/axios';
@@ -116,6 +117,8 @@ const Layout = ({ children }) => {
         <nav className="space-y-1 flex-1 overflow-y-auto -mx-2 px-2 pb-4">
           <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-3 px-4">{t('nav.menuMain')}</p>
           <SidebarItem icon={LayoutDashboard} label={t('nav.dashboard')} path="/" onClick={() => handleNavigation('/')} />
+          <SidebarItem icon={Rocket} label={t('nav.growth')} path="/growth" onClick={() => handleNavigation('/growth')} />
+          <SidebarItem icon={Contact} label={t('nav.leads')} path="/leads" onClick={() => handleNavigation('/leads')} />
           <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mt-6 mb-3 px-4">{t('nav.menuReview')}</p>
           <SidebarItem icon={Store} label={t('nav.listings')} path="/listings" onClick={() => handleNavigation('/listings')} />
           <SidebarItem icon={BadgeCheck} label={t('nav.verifications')} path="/verifications" onClick={() => handleNavigation('/verifications')} />
