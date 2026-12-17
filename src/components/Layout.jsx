@@ -29,11 +29,11 @@ const SidebarItem = ({ icon: Icon, label, path, badge, onClick }) => {
         {Icon ? <Icon size={20} className={isActive ? "text-white" : "text-gray-400 group-hover:text-gray-600"} /> : null}
         <span className="font-medium text-sm">{label}</span>
       </div>
-      {badge && (
+      {badge ? (
         <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${isActive ? 'bg-white/20 text-white' : 'bg-red-50 text-[#89273B]'}`}>
           {badge}
         </span>
-      )}
+      ) : null}
     </div>
   );
 };
@@ -47,6 +47,27 @@ const Layout = ({ children }) => {
     const userStr = localStorage.getItem('admin_user');
     return userStr ? JSON.parse(userStr).user_metadata || JSON.parse(userStr) : {};
   });
+
+  // How much is waiting in each queue, shown as a badge beside its page.
+  // Kept for the session so badges don't flicker between pages; refreshed
+  // on every page and each minute.
+  const [counts, setCounts] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem('admin_counts') || '{}'); } catch { return {}; }
+  });
+  useEffect(() => {
+    let alive = true;
+    const load = () => api.get('/admin/overview').then((res) => {
+      if (!alive || !res.data) return;
+      setCounts(res.data);
+      sessionStorage.setItem('admin_counts', JSON.stringify(res.data));
+    }).catch(() => {});
+    load();
+    const timer = setInterval(load, 60000);
+    const onFocus = () => load();
+    window.addEventListener('focus', onFocus);
+    return () => { alive = false; clearInterval(timer); window.removeEventListener('focus', onFocus); };
+  }, []);
+  const badge = (n) => (Number(n) > 0 ? (Number(n) > 99 ? '99+' : String(n)) : null);
 
   useEffect(() => {
     const syncProfile = async () => {
@@ -120,22 +141,22 @@ const Layout = ({ children }) => {
           <SidebarItem icon={Rocket} label={t('nav.growth')} path="/growth" onClick={() => handleNavigation('/growth')} />
           <SidebarItem icon={Contact} label={t('nav.leads')} path="/leads" onClick={() => handleNavigation('/leads')} />
           <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mt-6 mb-3 px-4">{t('nav.menuReview')}</p>
-          <SidebarItem icon={Store} label={t('nav.listings')} path="/listings" onClick={() => handleNavigation('/listings')} />
-          <SidebarItem icon={BadgeCheck} label={t('nav.verifications')} path="/verifications" onClick={() => handleNavigation('/verifications')} />
-          <SidebarItem icon={Flag} label={t('nav.moderation')} path="/moderation" onClick={() => handleNavigation('/moderation')} />
-          <SidebarItem icon={AlertTriangle} label={t('nav.disputes')} path="/disputes" onClick={() => handleNavigation('/disputes')} />
+          <SidebarItem icon={Store} label={t('nav.listings')} path="/listings" badge={badge(counts.pending_reviews)} onClick={() => handleNavigation('/listings')} />
+          <SidebarItem icon={BadgeCheck} label={t('nav.verifications')} path="/verifications" badge={badge(counts.pending_verifications)} onClick={() => handleNavigation('/verifications')} />
+          <SidebarItem icon={Flag} label={t('nav.moderation')} path="/moderation" badge={badge(counts.pending_reports)} onClick={() => handleNavigation('/moderation')} />
+          <SidebarItem icon={AlertTriangle} label={t('nav.disputes')} path="/disputes" badge={badge(counts.open_disputes)} onClick={() => handleNavigation('/disputes')} />
           <SidebarItem icon={Repeat} label={t('nav.swaps')} path="/swaps" onClick={() => handleNavigation('/swaps')} />
-          <SidebarItem icon={LifeBuoy} label={t('nav.support')} path="/support" onClick={() => handleNavigation('/support')} />
-          <SidebarItem icon={AlarmClock} label={t('nav.paymentAlerts')} path="/payment-alerts" onClick={() => handleNavigation('/payment-alerts')} />
+          <SidebarItem icon={LifeBuoy} label={t('nav.support')} path="/support" badge={badge(counts.open_tickets)} onClick={() => handleNavigation('/support')} />
+          <SidebarItem icon={AlarmClock} label={t('nav.paymentAlerts')} path="/payment-alerts" badge={badge(counts.payment_alerts)} onClick={() => handleNavigation('/payment-alerts')} />
           <SidebarItem icon={Banknote} label={t('nav.payouts')} path="/payouts" onClick={() => handleNavigation('/payouts')} />
-          <SidebarItem icon={ShieldCheck} label={t('nav.certificates')} path="/certificates" onClick={() => handleNavigation('/certificates')} />
+          <SidebarItem icon={ShieldCheck} label={t('nav.certificates')} path="/certificates" badge={badge(counts.expiring_certificates)} onClick={() => handleNavigation('/certificates')} />
           <SidebarItem icon={FileSignature} label={t('nav.agreements')} path="/agreements" onClick={() => handleNavigation('/agreements')} />
           <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mt-6 mb-3 px-4">{t('nav.menuManage')}</p>
           <SidebarItem icon={Users} label={t('nav.userMonitor')} path="/users" onClick={() => handleNavigation('/users')} />
           <SidebarItem icon={Calendar} label={t('nav.events')} path="/events" onClick={() => handleNavigation('/events')} />
           <SidebarItem icon={MessageSquare} label={t('nav.feeds')} path="/feeds" onClick={() => handleNavigation('/feeds')} />
           <SidebarItem icon={Users} label={t('nav.communities')} path="/groups" onClick={() => handleNavigation('/groups')} />
-          <SidebarItem icon={ClipboardList} label={t('nav.requests')} path="/requests" onClick={() => handleNavigation('/requests')} />
+          <SidebarItem icon={ClipboardList} label={t('nav.requests')} path="/requests" badge={badge(counts.pending_category_requests)} onClick={() => handleNavigation('/requests')} />
           <SidebarItem icon={MessageSquare} label={t('nav.feedback')} path="/feedback" onClick={() => handleNavigation('/feedback')} />
           <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mt-6 mb-3 px-4">{t('nav.menuInsights')}</p>
           <SidebarItem icon={BarChart3} label={t('nav.activities')} path="/activities" onClick={() => handleNavigation('/activities')} />

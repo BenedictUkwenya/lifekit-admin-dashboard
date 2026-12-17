@@ -664,7 +664,9 @@
     "inStatement": "In statement",
     "attempts": "Attempt {{n}}",
     "checked": "Checked with TBC: {{paid}} paid, {{failed}} failed, {{pending}} still waiting.",
-    "bulkNoteTbc": "Each business morning the batch goes to TBC automatically and you get a notification. Approve it in TBC internet banking; LifeKit then checks which transfers went through. The bulk file is a backup if TBC is unavailable."
+    "bulkNoteTbc": "Each business morning the batch goes to TBC automatically and you get a notification. Approve it in TBC internet banking; LifeKit then checks which transfers went through. The bulk file is a backup if TBC is unavailable.",
+    "unit_hour": "hour",
+    "unit_session": "session"
   },
   "swaps": {
     "title": "Skill Swaps",

@@ -4,6 +4,7 @@ import { Store, Clock } from 'lucide-react';
 import api from '../lib/axios';
 import { QueuePage, Tabs, Panel, Card, Empty, Pill, Btn, Person } from '../components/Queue';
 import { useQueue, act, gel } from '../lib/queue';
+import i18n from '../i18n';
 
 // Brief tasks 9 and 10: new listings and edits to live listings, side by side.
 
@@ -20,7 +21,21 @@ function show(field, value, s) {
       </div>
     );
   }
-  if (field === 'service_options') return (value || []).map((o) => `${o.name}${o.price ? ` (${gel(o.price)})` : ''}`).join(', ');
+  if (field === 'service_options') {
+    // One line per service: name, price per unit, and the provider's note.
+    const unit = (u) => (u === 'hour' || u === 'session' ? ` / ${i18n.t(`queues.unit_${u}`)}` : '');
+    return (
+      <ul className="space-y-1">
+        {(value || []).map((o, i) => (
+          <li key={o.id || i}>
+            <span className="font-medium">{o.name}</span>
+            {o.price != null && o.price !== '' ? <span> · {gel(o.price)}{unit(o.unit)}</span> : null}
+            {o.note ? <span className="block text-xs text-gray-500">{o.note}</span> : null}
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return String(value);
 }
 
