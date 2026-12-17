@@ -17,6 +17,7 @@ import Leads from './pages/Leads';
 import UserMonitor from './pages/UserMonitor';
 import Support from './pages/Support';
 import Disputes from './pages/Disputes';
+import Swaps from './pages/Swaps';
 import Verifications from './pages/Verifications';
 import Listings from './pages/Listings';
 import Moderation from './pages/Moderation';
@@ -58,6 +59,7 @@ function App() {
         <Route path="/leads" element={<PrivateRoute><Leads /></PrivateRoute>} />
         <Route path="/support" element={<PrivateRoute><Support /></PrivateRoute>} />
         <Route path="/disputes" element={<PrivateRoute><Disputes /></PrivateRoute>} />
+        <Route path="/swaps" element={<PrivateRoute><Swaps /></PrivateRoute>} />
 
         <Route path="/verifications" element={<PrivateRoute><Verifications /></PrivateRoute>} />
         <Route path="/listings" element={<PrivateRoute><Listings /></PrivateRoute>} />

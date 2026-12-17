@@ -95,6 +95,7 @@ const Disputes = () => {
       not_provided: t('disputes.reasonNotProvided'),
       not_as_described: t('disputes.reasonNotAsDescribed'),
       other: t('disputes.reasons.other'),
+      client_no_show: t('disputes.reasonNoShow'),
     })[code];
 
   return (
@@ -146,15 +147,26 @@ const Disputes = () => {
                       {item.overdue ? ` · ${t('disputes.overdue')}` : ''}
                     </span>
 
+                    {(item.opened_by === 'provider' || item.is_swap) && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {item.opened_by === 'provider' && (
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700">{t('disputes.openedByProvider')}</span>
+                        )}
+                        {item.is_swap && (
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700">{t('disputes.swapSession')}</span>
+                        )}
+                      </div>
+                    )}
+                    {/* The side that opened the report first; the reply is the other side's. */}
                     <Side
                       tone="red"
-                      title={`${t('disputes.customerSide')}${reason ? ` · ${reason}` : ''}`}
+                      title={`${t(item.opened_by === 'provider' ? 'disputes.providerSide' : 'disputes.customerSide')}${reason ? ` · ${reason}` : ''}`}
                       body={item.description || item.reason || t('disputes.noReason')}
                       photos={item.photos}
                     />
                     <Side
-                      title={t('disputes.providerSide')}
-                      body={item.provider_response || t('disputes.noProviderReply')}
+                      title={t(item.opened_by === 'provider' ? 'disputes.customerSide' : 'disputes.providerSide')}
+                      body={item.provider_response || t(item.opened_by === 'provider' ? 'disputes.noCustomerReply' : 'disputes.noProviderReply')}
                       photos={item.provider_photos}
                     />
 

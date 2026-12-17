@@ -5,7 +5,7 @@ import {
   MessageSquare, Settings, LogOut, Search, Bell,
   Moon, Menu, X as CloseIcon, PieChart, ClipboardList,
   Users, LifeBuoy, AlertTriangle, BadgeCheck, Store, Flag, Banknote, AlarmClock, ShieldCheck, FileSignature,
-  Rocket, Contact,
+  Rocket, Contact, Repeat,
 } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import api from '../lib/axios';
@@ -124,6 +124,7 @@ const Layout = ({ children }) => {
           <SidebarItem icon={BadgeCheck} label={t('nav.verifications')} path="/verifications" onClick={() => handleNavigation('/verifications')} />
           <SidebarItem icon={Flag} label={t('nav.moderation')} path="/moderation" onClick={() => handleNavigation('/moderation')} />
           <SidebarItem icon={AlertTriangle} label={t('nav.disputes')} path="/disputes" onClick={() => handleNavigation('/disputes')} />
+          <SidebarItem icon={Repeat} label={t('nav.swaps')} path="/swaps" onClick={() => handleNavigation('/swaps')} />
           <SidebarItem icon={LifeBuoy} label={t('nav.support')} path="/support" onClick={() => handleNavigation('/support')} />
           <SidebarItem icon={AlarmClock} label={t('nav.paymentAlerts')} path="/payment-alerts" onClick={() => handleNavigation('/payment-alerts')} />
           <SidebarItem icon={Banknote} label={t('nav.payouts')} path="/payouts" onClick={() => handleNavigation('/payouts')} />
